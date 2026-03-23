@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夕食献立アイデア集</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --card-bg: #ffffff;
+      --accent: #d4622a;
+      --accent2: #e8a045;
+      --text: #2c2416;
+      --muted: #7a6a55;
+      --tag-bg: #fef0e0;
+      --tag-border: #e8a045;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --shadow-hover: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #2c2416 0%, #5a3e1b 60%, #d4622a 100%);
+      color: white;
+      text-align: center;
+      padding: 56px 20px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      position: relative;
+    }
+    header h1 span {
+      display: inline-block;
+      background: linear-gradient(90deg, #ffd97a, #ffb347);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      opacity: 0.75;
+      letter-spacing: 0.1em;
+      position: relative;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      position: relative;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 28px;
+      max-width: 1120px;
+      margin: 48px auto 0;
+      padding: 0 24px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Dish Illustration */
+    .dish-art {
+      height: 180px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fff4e6, #ffe0b2);
+    }
+    .dish-emoji {
+      font-size: 82px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.12));
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s ease;
+    }
+    .card:hover .dish-emoji {
+      transform: scale(1.08);
+    }
+    .dish-art::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      height: 50px;
+      background: linear-gradient(to top, var(--card-bg), transparent);
+    }
+
+    /* Number badge */
+    .num-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(212,98,42,0.4);
+    }
+
+    /* Category badge */
+    .cat-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      color: white;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      z-index: 2;
+    }
+
+    /* Card Body */
+    .card-body {
+      padding: 18px 22px 22px;
+    }
+    .card-body h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .desc {
+      margin-top: 9px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid #f0ebe0;
+      margin: 14px 0;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: #9a5c1a;
+      border-radius: 100px;
+      padding: 3px 11px;
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    /* Ingredients legend */
+    .legend {
+      max-width: 1120px;
+      margin: 48px auto 0;
+      padding: 0 24px;
+    }
+    .legend-box {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+    .legend-box h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f7f3ec;
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; gap: 20px; padding: 0 16px; }
+      .legend { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>夕食<span>献立アイデア集</span></h1>
+  <p>手元の食材でつくれる、シンプルで美味しいレシピ</p>
+  <div class="header-badge">🍽️ 全10メニュー　夕食向け</div>
+</header>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">1</div>
+      <div class="cat-badge">和食・汁物</div>
+      <div class="dish-emoji">🍲</div>
+    </div>
+    <div class="card-body">
+      <h2>豚汁定食</h2>
+      <p class="desc">
+        豚バラと根菜をたっぷり使った具だくさんの豚汁。大根・人参・じゃがいも・玉ねぎを味噌仕立てで煮込み、体が温まる一品。ごはんとの相性は抜群です。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🌿 大根</span>
+        <span class="tag">🥕 人参</span>
+        <span class="tag">🥔 じゃがいも</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🍶 味噌</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">2</div>
+      <div class="cat-badge">和食・焼き物</div>
+      <div class="dish-emoji">🐟</div>
+    </div>
+    <div class="card-body">
+      <h2>鮭の塩焼き定食</h2>
+      <p class="desc">
+        ふっくら焼き上げた鮭の塩焼きに、すりおろした大根を添えて。大根と玉ねぎの味噌汁（具：大根・玉ねぎ）と一緒に、シンプルながら完成度の高い和食定食。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🐟 鮭</span>
+        <span class="tag">🌿 大根（おろし）</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🍶 味噌</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">3</div>
+      <div class="cat-badge">和食・煮物</div>
+      <div class="dish-emoji">🥘</div>
+    </div>
+    <div class="card-body">
+      <h2>肉じゃが</h2>
+      <p class="desc">
+        日本の家庭料理の定番。豚バラ肉とじゃがいも・人参・玉ねぎを甘辛く煮込みます。ほっくり柔らかく煮えたじゃがいもに旨みが染み込み絶品。翌日も美味しい煮物です。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🥔 じゃがいも</span>
+        <span class="tag">🥕 人参</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">4</div>
+      <div class="cat-badge">中華・炒め物</div>
+      <div class="dish-emoji">🍳</div>
+    </div>
+    <div class="card-body">
+      <h2>トマトと卵の炒め物定食</h2>
+      <p class="desc">
+        中華の定番「番茄炒蛋」風。完熟トマトの酸味とふわふわ卵の甘みが絶妙にマッチ。人参と玉ねぎの味噌汁（具：人参・玉ねぎ）を添えてバランスよく。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🍅 トマト</span>
+        <span class="tag">🥚 卵</span>
+        <span class="tag">🥕 人参</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🍶 味噌</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">5</div>
+      <div class="cat-badge">和食・煮物</div>
+      <div class="dish-emoji">🍖</div>
+    </div>
+    <div class="card-body">
+      <h2>大根と豚バラの煮物</h2>
+      <p class="desc">
+        厚切り大根と豚バラを醤油・みりん・酒でじっくり煮込んだボリューム満点の一品。脂の旨みが大根に染み込み、ほろっととろける食感が絶品。味付け卵を一緒に煮ても。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🌿 大根</span>
+        <span class="tag">🥚 卵（任意）</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">6</div>
+      <div class="cat-badge">洋食・蒸し焼き</div>
+      <div class="dish-emoji">🫕</div>
+    </div>
+    <div class="card-body">
+      <h2>鮭と野菜のホイル焼き</h2>
+      <p class="desc">
+        鮭と玉ねぎ・人参をアルミホイルに包んで蒸し焼きに。素材の旨みをそのまま閉じ込めた、ヘルシーで上品な一品。バターを少し落とすとコクが増し、トマトを加えても美味。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🐟 鮭</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🥕 人参</span>
+        <span class="tag">🍅 トマト（任意）</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">7</div>
+      <div class="cat-badge">丼・アレンジ</div>
+      <div class="dish-emoji">🍛</div>
+    </div>
+    <div class="card-body">
+      <h2>豚バラとじゃがいものカレー風炒め丼</h2>
+      <p class="desc">
+        豚バラ・じゃがいも・玉ねぎをカレー風味で炒めてごはんに乗せた丼。スパイシーでコクのある味わいが食欲をそそります。目玉焼きをトッピングすれば見た目も映えます。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🥔 じゃがいも</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🥚 卵</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">8</div>
+      <div class="cat-badge">洋食・ソテー</div>
+      <div class="dish-emoji">🍳</div>
+    </div>
+    <div class="card-body">
+      <h2>鮭のバター醤油ソテー定食</h2>
+      <p class="desc">
+        フライパンで焼くだけの簡単レシピ。鮭に塩こしょうして焼き、仕上げにバターと醤油をひと回し。香ばしい香りが食欲をそそります。じゃがいもと玉ねぎの味噌汁（具：じゃがいも・玉ねぎ）を添えて。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🐟 鮭</span>
+        <span class="tag">🥔 じゃがいも</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🍶 味噌</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">9</div>
+      <div class="cat-badge">和食・炒め物</div>
+      <div class="dish-emoji">🥩</div>
+    </div>
+    <div class="card-body">
+      <h2>豚バラの生姜焼き丼</h2>
+      <p class="desc">
+        薄切り豚バラと玉ねぎを生姜醤油ダレで炒めたご飯との相性抜群の丼。甘辛いタレが食欲をそそります。目玉焼きや千切りキャベツを添えてボリュームアップ。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🥚 卵（任意）</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="card">
+    <div class="dish-art">
+      <div class="num-badge">10</div>
+      <div class="cat-badge">洋食・煮込み</div>
+      <div class="dish-emoji">🫙</div>
+    </div>
+    <div class="card-body">
+      <h2>豚バラとトマトの洋風スープ煮</h2>
+      <p class="desc">
+        豚バラ・トマト・人参・玉ねぎ・じゃがいもをコンソメで煮込んだ具だくさんスープ。ミネストローネ風の彩りよい一品で、パンにもごはんにも合います。ゆで卵を添えて。
+      </p>
+      <hr class="divider">
+      <div class="tags">
+        <span class="tag">🥩 豚バラ</span>
+        <span class="tag">🍅 トマト</span>
+        <span class="tag">🥕 人参</span>
+        <span class="tag">🧅 玉ねぎ</span>
+        <span class="tag">🥔 じゃがいも</span>
+        <span class="tag">🥚 卵</span>
+        <span class="tag">🍚 米</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Ingredients Legend -->
+<div class="legend">
+  <div class="legend-box">
+    <h3>🛒 基本食材リスト</h3>
+    <div class="legend-items">
+      <div class="legend-item">🍚 米</div>
+      <div class="legend-item">🍶 味噌</div>
+      <div class="legend-item">🌿 大根</div>
+      <div class="legend-item">🥕 人参</div>
+      <div class="legend-item">🧅 玉ねぎ</div>
+      <div class="legend-item">🥔 じゃがいも</div>
+      <div class="legend-item">🥩 豚肉バラ</div>
+      <div class="legend-item">🐟 鮭</div>
+      <div class="legend-item">🍅 トマト</div>
+      <div class="legend-item">🥚 卵</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
